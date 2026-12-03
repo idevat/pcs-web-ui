@@ -30,35 +30,40 @@ export const ClusterApp = () => {
   // the first load).
   const clusterName = clusterInfo.clusterStatus.data?.clusterName ?? "";
 
+  const loadingLabel = (
+    <ClusterStatusLoadingLabel
+      when={clusterInfo.clusterStatus.load.when}
+      isLoading={clusterInfo.clusterStatus.load.currently}
+    />
+  );
+
+  if (clusterInfo.clusterStatus.noClusterDetected) {
+    return (
+      <ClusterAppLayout toolbarInfo={loadingLabel} hideTabs>
+        <ClusterAppNoClusterOnBackend />
+      </ClusterAppLayout>
+    );
+  }
+
   return (
     <ClusterAppLayout
       toolbarInfo={
         <>
-          {!clusterInfo.clusterStatus.noClusterDetected && (
-            <>
-              <strong
-                className="pf-v6-u-mr-sm"
-                {...clusterToolbarInfo.clusterName.mark}
-              >
-                {clusterName}
-              </strong>
-              <ClusterStatusLabel
-                status={clusterInfo.clusterStatus.data?.status ?? "unknown"}
-                {...clusterToolbarInfo.clusterStatus.mark}
-              />
-            </>
-          )}
-          <ClusterStatusLoadingLabel
-            when={clusterInfo.clusterStatus.load.when}
-            isLoading={clusterInfo.clusterStatus.load.currently}
+          <strong
+            className="pf-v6-u-mr-sm"
+            {...clusterToolbarInfo.clusterName.mark}
+          >
+            {clusterName}
+          </strong>
+          <ClusterStatusLabel
+            status={clusterInfo.clusterStatus.data?.status ?? "unknown"}
+            {...clusterToolbarInfo.clusterStatus.mark}
           />
+          {loadingLabel}
         </>
       }
     >
       {currentTab => {
-        if (clusterInfo.clusterStatus.noClusterDetected) {
-          return <ClusterAppNoClusterOnBackend />;
-        }
         if (currentTab === "permissions") {
           if (!clusterInfo.permissions) {
             return (

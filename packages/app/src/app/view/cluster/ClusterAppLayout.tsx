@@ -67,11 +67,20 @@ type TabName = keyof typeof tabMap;
 
 export const ClusterAppLayout = ({
   toolbarInfo,
+  hideTabs,
   children,
 }: {
   toolbarInfo: React.ReactNode;
-  children: (currentTab: TabName) => React.ReactNode;
-}) => {
+} & (
+  | {
+      hideTabs?: false;
+      children: (currentTab: TabName) => React.ReactNode;
+    }
+  | {
+      hideTabs: true;
+      children: React.ReactNode;
+    }
+)) => {
   const {currentTab, matchedContext, onSelect} = useUrlTabs(
     Object.keys(tabMap) as TabName[],
   );
@@ -86,15 +95,25 @@ export const ClusterAppLayout = ({
                 toolbarInfo={toolbarInfo}
                 notifications={notifications}
               />
-              <StackItem>
-                <Tabs activeKey={currentTab} onSelect={onSelect} {...tabs.mark}>
-                  {Object.values(tabMap)}
-                </Tabs>
-              </StackItem>
+              {!hideTabs && (
+                <StackItem>
+                  <Tabs
+                    activeKey={currentTab}
+                    onSelect={onSelect}
+                    {...tabs.mark}
+                  >
+                    {Object.values(tabMap)}
+                  </Tabs>
+                </StackItem>
+              )}
             </Stack>
           </PageSection>
 
-          <Router base={matchedContext}>{children(currentTab)}</Router>
+          {hideTabs ? (
+            children
+          ) : (
+            <Router base={matchedContext}>{children(currentTab)}</Router>
+          )}
         </>
       )}
     </Page>

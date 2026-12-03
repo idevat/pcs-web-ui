@@ -9,6 +9,7 @@ const clusterStartTimeout = 70_000;
 
 export const assertNoCluster = async () => {
   await isVisible(noCluster);
+  await isAbsent(marks.clusterTabs);
 };
 
 export const setupFromNoCluster = async (

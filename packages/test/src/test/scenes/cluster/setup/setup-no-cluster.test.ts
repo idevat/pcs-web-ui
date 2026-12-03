@@ -19,6 +19,7 @@ describe("Cluster setup when the host is not in a cluster", () => {
     await goToCluster();
     await isVisible(noCluster);
     await isVisible(noCluster.setupCluster);
+    await isAbsent(marks.clusterTabs);
   });
 
   it("should successfully setup cluster", async () => {
